@@ -155,6 +155,62 @@ ul, ol { list-style: none; }
 }
 .hero-foot .meta { grid-column: 9 / span 4; justify-self: end; text-align: right; display: grid; gap: 6px; }
 
+
+/* hero: name, hello, portrait */
+.hero-main {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: end;
+}
+.hero-copy { grid-column: 1 / span 8; display: grid; gap: clamp(24px, 4vh, 40px); }
+.hero-main h1 { font-size: clamp(88px, 19vw, 320px); }
+.hello {
+  max-width: 34ch;
+  font-size: clamp(20px, 1.9vw, 28px);
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.hero-photo {
+  grid-column: 9 / span 4;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1a1a1c;
+  box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.hero-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 28%;
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 1.2s var(--ease);
+}
+.hero-photo:hover img { filter: grayscale(0); }
+.hero-foot .jump { justify-self: end; color: var(--fg); }
+.about-text { grid-column: 1 / span 10 !important; }
+.about-text .statement { max-width: 22ch; }
+.reel.dark .reel-frame { background: #000; }
+.reel.dark .reel-sound { background: rgba(0, 0, 0, 0.55); }
+
+/* media: no drag, no long-press save, no selection */
+img, video {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hero-photo::after, .cw-img::after, .frame::after {
+  /* invisible shield over media so "save image" targets nothing */
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.cw-img, .frame { position: relative; }
+.reel-sound { z-index: 2; }
+
 /* ---------- index: one colour bar per role ---------- */
 
 .bar {
@@ -725,6 +781,11 @@ a.cw:hover .cw-ver { color: var(--fg); }
 
 @media (max-width: 900px) {
   body { font-size: 16px; }
+  .hero-main { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy, .hero-photo { grid-column: 1 / -1; }
+  .hero-photo { order: -1; width: min(220px, 56vw); border-radius: 10px; }
+  .hero-photo img { filter: none; }
+  .hero-foot .jump { justify-self: start; }
   .shop .body { margin-top: clamp(96px, 14vh, 140px); }
   .nav ul { gap: 18px; }
   .hero .kicker { flex-direction: column; gap: 6px; }

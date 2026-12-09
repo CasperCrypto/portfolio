@@ -81,6 +81,14 @@
     }
   });
 
+
+  // ---- media protection: no right-click save or drag on images and video
+  function isMedia(t) {
+    return t && t.closest && t.closest("img, video, .frame, .cw-img, .hero-photo, .bleed, .key, .banner, .map");
+  }
+  document.addEventListener("contextmenu", function (e) { if (isMedia(e.target)) e.preventDefault(); });
+  document.addEventListener("dragstart", function (e) { if (isMedia(e.target)) e.preventDefault(); });
+
   // ---- clock
   var clock = document.querySelector("[data-clock]");
   if (clock) {
