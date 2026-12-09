@@ -61,7 +61,9 @@
     var fig = v.closest(".reel");
     var btn = fig && fig.querySelector(".reel-sound");
     var src = v.querySelector("source");
-    if (src) src.addEventListener("error", function () { fig.classList.add("no-video"); fig.hidden = true; });
+    function noVideo() { fig.classList.add("no-video"); fig.hidden = true; }
+    if (src) src.addEventListener("error", noVideo);
+    window.addEventListener("load", function () { if (v.networkState === 3) noVideo(); });
     if (btn) btn.addEventListener("click", function () {
       v.muted = !v.muted;
       btn.textContent = v.muted ? "Sound off" : "Sound on";
