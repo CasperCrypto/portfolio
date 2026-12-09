@@ -55,6 +55,30 @@
     update();
   }
 
+
+  // ---- campaign video: plays muted while on screen, sound on request
+  document.querySelectorAll("video[data-reel]").forEach(function (v) {
+    var fig = v.closest(".reel");
+    var btn = fig && fig.querySelector(".reel-sound");
+    var src = v.querySelector("source");
+    if (src) src.addEventListener("error", function () { fig.classList.add("no-video"); fig.hidden = true; });
+    if (btn) btn.addEventListener("click", function () {
+      v.muted = !v.muted;
+      btn.textContent = v.muted ? "Sound off" : "Sound on";
+      btn.setAttribute("aria-pressed", String(!v.muted));
+      if (!v.muted) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+    if (reduce) { v.setAttribute("controls", ""); return; }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+          else v.pause();
+        });
+      }, { threshold: 0.35 }).observe(v);
+    }
+  });
+
   // ---- clock
   var clock = document.querySelector("[data-clock]");
   if (clock) {
