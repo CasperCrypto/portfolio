@@ -1,26 +1,61 @@
-// Reveal on scroll, nav border, local time. Nothing else.
+// Reveal on scroll, gentle parallax, count-up numbers, local time.
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var targets = document.querySelectorAll(".r, .bleed");
+  requestAnimationFrame(function () { document.body.classList.add("ready"); });
 
+  // ---- count-up: <b data-count="300" data-prefix="$" data-suffix="M">
+  function countUp(el) {
+    var end = parseFloat(el.dataset.count);
+    var pre = el.dataset.prefix || "", suf = el.dataset.suffix || "";
+    if (reduce) { el.textContent = pre + end + suf; return; }
+    var t0 = null, dur = 1600;
+    function step(t) {
+      if (!t0) t0 = t;
+      var p = Math.min((t - t0) / dur, 1);
+      var e = 1 - Math.pow(1 - p, 4);
+      el.textContent = pre + Math.round(end * e) + suf;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ---- reveal
+  var targets = document.querySelectorAll(".r, .entry, [data-count]");
+  function show(el) {
+    el.classList.add("in");
+    if (el.dataset.count && !el.dataset.done) { el.dataset.done = 1; countUp(el); }
+  }
   if (reduce || !("IntersectionObserver" in window)) {
-    targets.forEach(function (el) { el.classList.add("in"); });
+    targets.forEach(show);
   } else {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-      });
+      entries.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     targets.forEach(function (el) { io.observe(el); });
   }
 
-  var nav = document.querySelector(".nav");
-  if (nav) {
-    var onScroll = function () { nav.classList.toggle("scrolled", window.scrollY > 8); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+  // ---- parallax: data-speed="0.08" moves the element against the scroll
+  var layers = [].slice.call(document.querySelectorAll("[data-speed]"));
+  if (!reduce && layers.length) {
+    var ticking = false;
+    function update() {
+      var vh = window.innerHeight;
+      layers.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) return;
+        var offset = (r.top + r.height / 2 - vh / 2) * parseFloat(el.dataset.speed);
+        el.style.transform = "translate3d(0," + offset.toFixed(1) + "px,0)";
+      });
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { requestAnimationFrame(update); ticking = true; }
+    }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
   }
 
+  // ---- clock
   var clock = document.querySelector("[data-clock]");
   if (clock) {
     var fmt = new Intl.DateTimeFormat("en-GB", {
