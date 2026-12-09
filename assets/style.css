@@ -163,7 +163,7 @@ ul, ol { list-style: none; }
   gap: 24px;
   align-items: end;
 }
-.hero-copy { grid-column: 1 / span 8; display: grid; gap: clamp(24px, 4vh, 40px); }
+.hero-copy { grid-column: 1 / span 9; display: grid; gap: clamp(24px, 4vh, 40px); }
 .hero-main h1 { font-size: clamp(88px, 19vw, 320px); }
 .hello {
   max-width: 34ch;
@@ -173,7 +173,7 @@ ul, ol { list-style: none; }
   text-wrap: pretty;
 }
 .hero-photo {
-  grid-column: 9 / span 4;
+  grid-column: 10 / span 3;
   position: relative;
   border-radius: 12px;
   overflow: hidden;
@@ -185,10 +185,7 @@ ul, ol { list-style: none; }
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: 50% 28%;
-  filter: grayscale(1) contrast(1.05);
-  transition: filter 1.2s var(--ease);
 }
-.hero-photo:hover img { filter: grayscale(0); }
 .hero-foot .jump { justify-self: end; color: var(--fg); }
 .about-text { grid-column: 1 / span 10 !important; }
 .about-text .statement { max-width: 22ch; }
@@ -426,6 +423,29 @@ img, video {
 .reel-sound:hover { background: rgba(4, 20, 40, 0.8); }
 .reel-sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .reel.no-video .reel-sound { display: none; }
+
+
+/* Shopping.io partner grid */
+.partners-block { margin-top: clamp(56px, 9vh, 104px); }
+.partners-block h3 { padding-bottom: 18px; }
+.partner-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.partner-grid li {
+  display: grid;
+  gap: 10px;
+  align-content: end;
+  min-height: clamp(120px, 16vh, 180px);
+  padding: 22px 24px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.4s;
+}
+.partner-grid li:hover { background: rgba(255, 255, 255, 0.04); }
+.p-name { font-size: clamp(32px, 4vw, 60px); letter-spacing: -0.05em; line-height: 1; }
 
 /* ---- Memecoin.io: black with blue spotlight ---- */
 .work.meme {
@@ -783,8 +803,7 @@ a.cw:hover .cw-ver { color: var(--fg); }
   body { font-size: 16px; }
   .hero-main { grid-template-columns: minmax(0, 1fr); }
   .hero-copy, .hero-photo { grid-column: 1 / -1; }
-  .hero-photo { order: -1; width: min(220px, 56vw); border-radius: 10px; }
-  .hero-photo img { filter: none; }
+  .hero-photo { order: -1; width: min(170px, 44vw); border-radius: 10px; }
   .hero-foot .jump { justify-self: start; }
   .shop .body { margin-top: clamp(96px, 14vh, 140px); }
   .nav ul { gap: 18px; }
@@ -802,6 +821,8 @@ a.cw:hover .cw-ver { color: var(--fg); }
   .work .top { flex-direction: column; gap: 4px; }
   .body .stats { margin-top: 16px; }
   .did { grid-template-columns: 1fr; }
+  .partner-grid { grid-template-columns: 1fr 1fr; }
+  .partner-grid li { min-height: 100px; padding: 18px 16px; }
   .shop .stage .key { grid-column: 1 / -1; }
   .shop .stage .float { grid-column: 3 / -1; grid-row: 2; margin: -8% 0 0; }
   .body .stats.four { grid-template-columns: 1fr 1fr; }
