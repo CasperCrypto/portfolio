@@ -82,15 +82,24 @@
   });
 
 
-  // ---- hero chat: a short scripted conversation with quick replies
+  // ---- chat widget: scripted conversation, quick replies, message to email
   var chat = document.querySelector("[data-chat]");
   if (chat) {
+    var EMAIL = "casper.poplawski@gmail.com";
     var log = chat.querySelector(".chat-log");
     var chips = chat.querySelector(".chat-chips");
+    var form = chat.querySelector(".chat-form");
+    var input = chat.querySelector(".chat-in");
+    var honey = chat.querySelector(".chat-hp");
+    var launch = chat.querySelector(".chat-launch");
+    var peek = chat.querySelector(".chat-peek");
+    var closeBtn = chat.querySelector(".chat-x");
     var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var MAIL = '<a href="mailto:casper.poplawski@gmail.com">Email</a>';
+    var MAIL = '<a href="mailto:' + EMAIL + '">Email</a>';
     var IN = '<a href="https://linkedin.com/in/casper-poplawski" target="_blank" rel="noopener">LinkedIn ↗</a>';
     var GH = '<a href="https://github.com/CasperCrypto" target="_blank" rel="noopener">GitHub ↗</a>';
+    var esc = function (s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+
     var intro = [
       "Hey, thanks for stopping by.",
       "I'm Head of Marketing &amp; Product at Shopping.io, former CPO of Memecoin.io, and I build open-source tools for AI agents.",
@@ -99,21 +108,24 @@
     var topics = [
       { q: "I'm hiring", a: [
         "Nice. I'm open to remote roles in product, marketing or operations.",
-        "The fastest way to reach me:",
+        "LinkedIn or email works best, or leave a message right here.",
         '<span class="links">' + MAIL + IN + "</span>"
       ] },
       { q: "Show me your work", a: [
         "Short version: a crypto shop grown to a 70k community, an iGaming platform taken from zero to beta in three months, and a parts catalogue sold across Europe.",
-        '<a href="#work">See the work ↓</a>'
+        '<a href="#work" data-close>See the work ↓</a>'
       ] },
       { q: "What drives you?", a: [
-        "Getting the first version out. Then letting the numbers decide what comes next.",
-        '<a href="#about">More about me ↓</a>'
+        "Building products and the processes behind them, then turning them into something the market sees value in.",
+        "Growth I can measure, together with the team.",
+        '<a href="#about" data-close>More about me ↓</a>'
       ] },
-      { q: "How do I reach you?", a: ['<span class="links">' + MAIL + IN + GH + "</span>"] }
+      { q: "How do I reach you?", a: ['<span class="links">' + MAIL + IN + GH + "</span>"] },
+      { q: "Leave a message", flow: "message" }
     ];
     var used = {};
     var busy = false;
+    var started = false;
 
     var scrollDown = function () { log.scrollTop = log.scrollHeight; };
     var add = function (html, me) {
@@ -132,43 +144,127 @@
         if (still) { add(line); next(); return; }
         var t = add("<i></i><i></i><i></i>");
         t.classList.add("typing");
-        var wait = Math.min(1300, 450 + line.replace(/<[^>]+>/g, "").length * 9);
-        setTimeout(function () { t.remove(); add(line); setTimeout(next, 260); }, wait);
+        var wait = Math.min(1200, 420 + line.replace(/<[^>]+>/g, "").length * 8);
+        setTimeout(function () { t.remove(); add(line); setTimeout(next, 240); }, wait);
       };
       next();
     };
+
     var showChips = function () {
       chips.innerHTML = "";
       var left = topics.filter(function (t) { return !used[t.q]; });
-      if (!left.length) {
-        say(["That's the short version. The full story is below ↓"]);
-        return;
-      }
+      if (!left.length) { say(["That's the short version. The full story is on the page."]); return; }
       left.forEach(function (t, n) {
         var b = document.createElement("button");
         b.type = "button";
         b.className = "chip";
         b.textContent = t.q;
-        b.style.animationDelay = n * 60 + "ms";
+        b.style.animationDelay = n * 50 + "ms";
         b.addEventListener("click", function () {
           if (busy) return;
           busy = true;
           used[t.q] = 1;
           chips.innerHTML = "";
-          add(t.q.replace(/&/g, "&amp;").replace(/</g, "&lt;"), true);
-          setTimeout(function () { say(t.a, function () { busy = false; showChips(); }); }, still ? 0 : 350);
+          add(esc(t.q), true);
+          setTimeout(function () {
+            if (t.flow === "message") startMessage();
+            else say(t.a, function () { busy = false; showChips(); });
+          }, still ? 0 : 320);
         });
         chips.appendChild(b);
       });
     };
 
-    var started = false;
+    // leave-a-message flow: message, then reply address, then send
+    var step = null, draft = "";
+    var ask = function (type, placeholder) {
+      input.type = type;
+      input.value = "";
+      input.placeholder = placeholder;
+      input.autocomplete = type === "email" ? "email" : "off";
+      form.hidden = false;
+      input.focus({ preventScroll: true });
+    };
+    var startMessage = function () {
+      step = "text";
+      say(["Sure. Write your message and I'll get it by email."], function () { ask("text", "Your message…"); });
+    };
+    var finish = function () { step = null; busy = false; form.hidden = true; showChips(); };
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = input.value.trim();
+      if (!v) return;
+      if (step === "text") {
+        draft = v;
+        add(esc(v), true);
+        form.hidden = true;
+        step = "email";
+        say(["Thanks. Which email should I reply to?"], function () { ask("email", "you@company.com"); });
+      } else if (step === "email") {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { input.setCustomValidity("Please enter a valid email"); input.reportValidity(); input.setCustomValidity(""); return; }
+        add(esc(v), true);
+        form.hidden = true;
+        step = "sending";
+        if (honey.value) { finish(); return; }
+        var mailto = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Hello from your portfolio") + "&body=" + encodeURIComponent(draft);
+        var fail = function () {
+          say(["Hmm, that didn't go through.", '<a href="' + mailto + '">Send it by email instead ↗</a>'], finish);
+        };
+        var t = add("<i></i><i></i><i></i>");
+        t.classList.add("typing");
+        fetch("https://formsubmit.co/ajax/" + EMAIL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ email: v, message: draft, _subject: "Portfolio chat: new message", _template: "box", _captcha: "false" })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          t.remove();
+          if (d && String(d.success) === "true") say(["Got it. I'll get back to you at " + esc(v) + "."], finish);
+          else fail();
+        }).catch(function () { t.remove(); fail(); });
+      }
+    });
+
     var start = function () {
       if (started) return;
       started = true;
-      say(intro, showChips);
+      busy = true;
+      say(intro, function () { busy = false; showChips(); });
     };
-    setTimeout(start, still ? 0 : 1300);
+    var open = function () {
+      chat.classList.add("open");
+      launch.setAttribute("aria-expanded", "true");
+      peek.hidden = true;
+      start();
+    };
+    var close = function () {
+      chat.classList.remove("open");
+      launch.setAttribute("aria-expanded", "false");
+      try { sessionStorage.setItem("chat-closed", "1"); } catch (e) {}
+    };
+    launch.addEventListener("click", function () { chat.classList.contains("open") ? close() : open(); });
+    peek.addEventListener("click", open);
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && chat.classList.contains("open")) close(); });
+    log.addEventListener("click", function (e) {
+      if (e.target.closest("[data-close]") && window.innerWidth < 900) close();
+    });
+
+    // first visit: a peek bubble, and on larger screens the chat opens on its own
+    var closedBefore = false;
+    try { closedBefore = sessionStorage.getItem("chat-closed") === "1"; } catch (e) {}
+    if (!closedBefore) {
+      setTimeout(function () {
+        if (!chat.classList.contains("open")) { peek.textContent = "Hey, thanks for stopping by."; peek.hidden = false; }
+      }, still ? 400 : 1800);
+      // on larger screens, open it once the visitor scrolls past the hero
+      var hero = document.querySelector(".hero");
+      if (hero && window.innerWidth >= 900 && "IntersectionObserver" in window) {
+        var ho = new IntersectionObserver(function (es) {
+          if (!es[0].isIntersecting) { ho.disconnect(); if (!started) open(); }
+        }, { threshold: 0.35 });
+        ho.observe(hero);
+      }
+    }
   }
 
   // ---- media protection: no right-click save or drag on images and video
