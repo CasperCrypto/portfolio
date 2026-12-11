@@ -82,6 +82,95 @@
   });
 
 
+  // ---- hero chat: a short scripted conversation with quick replies
+  var chat = document.querySelector("[data-chat]");
+  if (chat) {
+    var log = chat.querySelector(".chat-log");
+    var chips = chat.querySelector(".chat-chips");
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var MAIL = '<a href="mailto:casper.poplawski@gmail.com">Email</a>';
+    var IN = '<a href="https://linkedin.com/in/casper-poplawski" target="_blank" rel="noopener">LinkedIn ↗</a>';
+    var GH = '<a href="https://github.com/CasperCrypto" target="_blank" rel="noopener">GitHub ↗</a>';
+    var intro = [
+      "Hey, thanks for stopping by.",
+      "I'm Head of Marketing &amp; Product at Shopping.io, former CPO of Memecoin.io, and I build open-source tools for AI agents.",
+      "What brings you here?"
+    ];
+    var topics = [
+      { q: "I'm hiring", a: [
+        "Nice. I'm open to remote roles in product, marketing or operations.",
+        "The fastest way to reach me:",
+        '<span class="links">' + MAIL + IN + "</span>"
+      ] },
+      { q: "Show me your work", a: [
+        "Short version: a crypto shop grown to a 70k community, an iGaming platform taken from zero to beta in three months, and a parts catalogue sold across Europe.",
+        '<a href="#work">See the work ↓</a>'
+      ] },
+      { q: "What drives you?", a: [
+        "Getting the first version out. Then letting the numbers decide what comes next.",
+        '<a href="#about">More about me ↓</a>'
+      ] },
+      { q: "How do I reach you?", a: ['<span class="links">' + MAIL + IN + GH + "</span>"] }
+    ];
+    var used = {};
+    var busy = false;
+
+    var scrollDown = function () { log.scrollTop = log.scrollHeight; };
+    var add = function (html, me) {
+      var m = document.createElement("div");
+      m.className = "msg" + (me ? " me" : "");
+      m.innerHTML = html;
+      log.appendChild(m);
+      scrollDown();
+      return m;
+    };
+    var say = function (lines, done) {
+      var i = 0;
+      var next = function () {
+        if (i >= lines.length) { done && done(); return; }
+        var line = lines[i++];
+        if (still) { add(line); next(); return; }
+        var t = add("<i></i><i></i><i></i>");
+        t.classList.add("typing");
+        var wait = Math.min(1300, 450 + line.replace(/<[^>]+>/g, "").length * 9);
+        setTimeout(function () { t.remove(); add(line); setTimeout(next, 260); }, wait);
+      };
+      next();
+    };
+    var showChips = function () {
+      chips.innerHTML = "";
+      var left = topics.filter(function (t) { return !used[t.q]; });
+      if (!left.length) {
+        say(["That's the short version. The full story is below ↓"]);
+        return;
+      }
+      left.forEach(function (t, n) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = t.q;
+        b.style.animationDelay = n * 60 + "ms";
+        b.addEventListener("click", function () {
+          if (busy) return;
+          busy = true;
+          used[t.q] = 1;
+          chips.innerHTML = "";
+          add(t.q.replace(/&/g, "&amp;").replace(/</g, "&lt;"), true);
+          setTimeout(function () { say(t.a, function () { busy = false; showChips(); }); }, still ? 0 : 350);
+        });
+        chips.appendChild(b);
+      });
+    };
+
+    var started = false;
+    var start = function () {
+      if (started) return;
+      started = true;
+      say(intro, showChips);
+    };
+    setTimeout(start, still ? 0 : 1300);
+  }
+
   // ---- media protection: no right-click save or drag on images and video
   function isMedia(t) {
     return t && t.closest && t.closest("img, video, .frame, .cw-img, .hero-photo, .bleed, .key, .banner, .map");

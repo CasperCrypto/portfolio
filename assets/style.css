@@ -153,7 +153,7 @@ ul, ol { list-style: none; }
   line-height: 1.38;
   letter-spacing: -0.015em;
 }
-.hero-foot .meta { grid-column: 9 / span 4; justify-self: end; text-align: right; display: grid; gap: 6px; }
+.hero-foot .meta { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
 
 
 /* hero: name, hello, portrait */
@@ -163,7 +163,7 @@ ul, ol { list-style: none; }
   gap: 24px;
   align-items: end;
 }
-.hero-copy { grid-column: 1 / span 9; display: grid; gap: clamp(24px, 4vh, 40px); }
+.hero-copy { grid-column: 1 / span 7; display: grid; gap: clamp(24px, 4vh, 40px); }
 .hero-main h1 { font-size: clamp(88px, 19vw, 320px); }
 .hello {
   max-width: 34ch;
@@ -172,8 +172,13 @@ ul, ol { list-style: none; }
   letter-spacing: -0.02em;
   text-wrap: pretty;
 }
+.hero-side {
+  grid-column: 8 / span 5;
+  display: grid;
+  justify-items: end;
+}
 .hero-photo {
-  grid-column: 10 / span 3;
+  width: min(270px, 100%);
   position: relative;
   border-radius: 12px;
   overflow: hidden;
@@ -775,7 +780,15 @@ a.cw:hover .cw-ver { color: var(--fg); }
   .cw, .cw.big { grid-column: span 1; }
   .cw.big:first-child { grid-column: 1 / -1; }
 }
+@media (max-width: 900px) {
+  .hero-side { display: contents; }
+  .chat { max-width: none; order: 1; margin: 8px 0 0; justify-self: stretch; }
+  .chat-log { height: 260px; }
+  .shopgpt figcaption { flex-direction: column; gap: 4px; }
+}
 @media (max-width: 520px) {
+  .chat { margin: 0 calc(var(--pad) * -0.5); }
+  .msg { font-size: 15px; }
   .drives { grid-template-columns: 1fr; }
   .cert-wall { grid-template-columns: 1fr; }
   .cw, .cw.big, .cw.big:first-child { grid-column: 1 / -1; }
@@ -785,6 +798,71 @@ a.cw:hover .cw-ver { color: var(--fg); }
   .nav li.opt { display: none; }
 }
 
+/* ---------- hero chat ---------- */
+
+.chat {
+  justify-self: stretch;
+  position: relative;
+  z-index: 1;
+  margin-top: -110px;
+  margin-right: clamp(40px, 6vw, 110px);
+  background: rgba(16, 16, 18, 0.82);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 14px 14px 16px;
+  max-width: 620px;
+}
+.chat-head { display: flex; align-items: center; gap: 10px; padding: 0 4px 12px; border-bottom: 1px solid var(--line); }
+.chat-head img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.chat-status { margin-left: auto; color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+.chat-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--shop-cyan); box-shadow: 0 0 0 0 rgba(71, 227, 245, 0.5); animation: ping 2.4s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(71, 227, 245, 0); } 100% { box-shadow: 0 0 0 0 rgba(71, 227, 245, 0); } }
+.chat-log {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 4px 4px;
+  height: 208px; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px);
+}
+.chat-log::-webkit-scrollbar { display: none; }
+.msg {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: rgba(236, 235, 231, 0.07);
+  font-size: 16px; line-height: 1.4; letter-spacing: -0.01em;
+  align-self: flex-start;
+  animation: pop 0.45s var(--ease) both;
+}
+.msg.me { align-self: flex-end; background: var(--fg); color: var(--bg); border-radius: 16px 16px 4px 16px; }
+.msg a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(236, 235, 231, 0.4); }
+.msg .links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.msg.typing { display: inline-flex; gap: 4px; padding: 14px 16px; }
+.msg.typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: dot 1s infinite; }
+.msg.typing i:nth-child(2) { animation-delay: 0.15s; }
+.msg.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dot { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.chat-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 4px 0; min-height: 50px; }
+.chip {
+  font: inherit; font-size: 14px; color: var(--fg);
+  background: none; border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 14px; cursor: pointer;
+  transition: border-color 0.3s, background 0.3s, color 0.3s;
+  animation: pop 0.45s var(--ease) both;
+}
+.chip:hover, .chip:focus-visible { border-color: var(--fg); background: var(--fg); color: var(--bg); outline: none; }
+
+/* ShopGPT visual */
+.shopgpt { margin-top: clamp(48px, 7vw, 96px); }
+.shopgpt .frame { border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.shopgpt img { width: 100%; height: auto; display: block; }
+.shopgpt figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; color: var(--muted); }
+
 /* ---------- reveal + parallax ---------- */
 
 .r { opacity: 0; transform: translateY(24px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); }
@@ -793,7 +871,8 @@ a.cw:hover .cw-ver { color: var(--fg); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .r, .hero h1 .line > span { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .hero::before, .marquee .track { animation: none; }
+  .hero::before, .marquee .track, .chat-status::before { animation: none; }
+  .msg, .chip { animation: none; }
   [data-speed] { transform: none !important; }
 }
 
@@ -803,7 +882,7 @@ a.cw:hover .cw-ver { color: var(--fg); }
   body { font-size: 16px; }
   .hero-main { grid-template-columns: minmax(0, 1fr); }
   .hero-copy, .hero-photo { grid-column: 1 / -1; }
-  .hero-photo { order: -1; width: min(170px, 44vw); border-radius: 10px; }
+  .hero-photo { order: -1; width: min(170px, 44vw); border-radius: 10px; justify-self: start; }
   .hero-foot .jump { justify-self: start; }
   .shop .body { margin-top: clamp(96px, 14vh, 140px); }
   .nav ul { gap: 18px; }
