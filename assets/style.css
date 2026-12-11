@@ -685,6 +685,13 @@ img, video {
 .drives li { border-top: 1px solid var(--line); padding: 22px 0 8px; display: grid; gap: 12px; align-content: start; }
 .drives h4 { font-weight: 300; font-size: clamp(22px, 1.9vw, 28px); letter-spacing: -0.035em; line-height: 1.1; }
 .drives p { color: var(--muted); font-size: 15.5px; }
+.open-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; border-top: 1px solid var(--line); padding-top: 24px; }
+.roles { grid-column: 1 / span 8; display: flex; flex-wrap: wrap; gap: 10px; align-content: start; }
+.roles li { font-size: clamp(18px, 1.6vw, 24px); letter-spacing: -0.02em; padding: 10px 20px; border: 1px solid var(--line); border-radius: 999px; transition: background 0.3s, color 0.3s, border-color 0.3s; }
+.roles li:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.terms { grid-column: 9 / span 4; display: grid; gap: 14px; align-content: start; }
+.terms li { display: grid; grid-template-columns: 70px 1fr; gap: 12px; color: var(--fg); }
+.terms span { color: var(--muted); }
 
 /* ---------- stack ---------- */
 
@@ -771,6 +778,7 @@ a.cw:hover .cw-ver { color: var(--fg); }
   .portrait img { filter: none; }
   .about-cols { grid-template-columns: 1fr; }
   .drives { grid-template-columns: 1fr 1fr; }
+  .roles, .terms { grid-column: 1 / -1; }
   .stack > div { grid-template-columns: 1fr; gap: 10px; }
   .c-row { grid-template-columns: 1fr auto; gap: 4px 16px; }
   .c-org { grid-row: 2; }

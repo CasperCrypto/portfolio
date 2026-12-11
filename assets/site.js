@@ -107,7 +107,7 @@
     ];
     var topics = [
       { q: "I'm hiring", a: [
-        "Nice. I'm open to remote roles in product, marketing or operations.",
+        "Nice. I'm open to roles in product, marketing, e-commerce, sales and operations. Remote, full-time or B2B, and I can start right away.",
         "LinkedIn or email works best, or leave a message right here.",
         '<span class="links">' + MAIL + IN + "</span>"
       ] },
