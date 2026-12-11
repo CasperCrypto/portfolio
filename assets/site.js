@@ -115,9 +115,9 @@
         "Short version: a crypto shop grown to a 70k community, an iGaming platform taken from zero to beta in three months, and a parts catalogue sold across Europe.",
         '<a href="#work" data-close>See the work ↓</a>'
       ] },
-      { q: "What drives you?", a: [
-        "Building products and the processes behind them, then turning them into something the market sees value in.",
-        "Growth I can measure, together with the team.",
+      { q: "What do you bring?", a: [
+        "Product, marketing and operations in one person. I find what the business needs, build it with the developers and take it to market.",
+        "Then I improve it with real numbers: sales, conversion, retention.",
         '<a href="#about" data-close>More about me ↓</a>'
       ] },
       { q: "How do I reach you?", a: ['<span class="links">' + MAIL + IN + GH + "</span>"] },
