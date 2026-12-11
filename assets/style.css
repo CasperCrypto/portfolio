@@ -163,7 +163,12 @@ ul, ol { list-style: none; }
   gap: 24px;
   align-items: end;
 }
-.hero-copy { grid-column: 1 / span 7; display: grid; gap: clamp(24px, 4vh, 40px); }
+.hero-copy { grid-column: 1 / span 7; display: grid; gap: clamp(18px, 3vh, 28px); }
+.hero-copy .hello { max-width: 36ch; }
+.seek { color: var(--muted); font-size: clamp(16px, 1.25vw, 19px); max-width: 44ch; }
+.hero-exp { display: grid; gap: 8px; padding-top: 6px; }
+.hero-exp li { display: grid; grid-template-columns: 130px 1fr; gap: 16px; color: var(--muted); }
+.hero-exp span { color: var(--fg); }
 .hero-main h1 { font-size: clamp(88px, 19vw, 320px); }
 .hello {
   max-width: 34ch;
@@ -686,12 +691,9 @@ img, video {
 .drives h4 { font-weight: 300; font-size: clamp(22px, 1.9vw, 28px); letter-spacing: -0.035em; line-height: 1.1; }
 .drives p { color: var(--muted); font-size: 15.5px; }
 .open-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; border-top: 1px solid var(--line); padding-top: 24px; }
-.roles { grid-column: 1 / span 8; display: flex; flex-wrap: wrap; gap: 10px; align-content: start; }
+.roles { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-content: start; }
 .roles li { font-size: clamp(18px, 1.6vw, 24px); letter-spacing: -0.02em; padding: 10px 20px; border: 1px solid var(--line); border-radius: 999px; transition: background 0.3s, color 0.3s, border-color 0.3s; }
 .roles li:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.terms { grid-column: 9 / span 4; display: grid; gap: 14px; align-content: start; }
-.terms li { display: grid; grid-template-columns: 70px 1fr; gap: 12px; color: var(--fg); }
-.terms span { color: var(--muted); }
 
 /* ---------- stack ---------- */
 
@@ -778,7 +780,6 @@ a.cw:hover .cw-ver { color: var(--fg); }
   .portrait img { filter: none; }
   .about-cols { grid-template-columns: 1fr; }
   .drives { grid-template-columns: 1fr 1fr; }
-  .roles, .terms { grid-column: 1 / -1; }
   .stack > div { grid-template-columns: 1fr; gap: 10px; }
   .c-row { grid-template-columns: 1fr auto; gap: 4px 16px; }
   .c-org { grid-row: 2; }
@@ -791,6 +792,7 @@ a.cw:hover .cw-ver { color: var(--fg); }
 }
 @media (max-width: 900px) {
   .hero-side { display: contents; }
+  .hero-exp li { grid-template-columns: 104px 1fr; }
 }
 @media (max-width: 520px) {
   .chat-launch { width: 54px; height: 54px; }
