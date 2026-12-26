@@ -256,6 +256,7 @@ img, video {
 .bar.meme { --c: var(--meme); --t: #e8eef4;
   background-image: radial-gradient(40% 200% at 85% 0%, rgba(55, 127, 171, 0.55), transparent 70%); }
 .bar.bfz  { --c: var(--bfz); --t: var(--bfz-ink); }
+.bar.bshop { --c: #efe5d6; --t: var(--bfz-ink); }
 .bar.dex  { --c: #161618; }
 .bar.own  { --c: #000; }
 
@@ -490,6 +491,7 @@ img, video {
   --accent: #fbefe2;
 }
 .bfz h2 { color: #fbefe2; }
+.bfz h2 span { display: block; font-size: 0.4em; letter-spacing: -0.045em; color: var(--bfz-ink); margin-top: 0.12em; }
 .bfz .split {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -502,6 +504,33 @@ img, video {
 .bfz .countries { display: flex; flex-wrap: wrap; gap: 8px; }
 .bfz .countries li { font-family: var(--mono); font-size: 12px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; }
 .bfz .body { margin-top: clamp(24px, 4vh, 48px); }
+
+/* ---- shop.bfz.pl: warm paper, orange accent ---- */
+.work.bshop {
+  --sbg: #efe5d6;
+  --sfg: var(--bfz-ink);
+  --smuted: #6e5a45;
+  --sline: rgba(29, 17, 8, 0.16);
+  --accent: var(--bfz);
+}
+.bshop h2 { letter-spacing: -0.07em; }
+.flow {
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  margin-top: clamp(64px, 10vh, 112px);
+  border-top: 1px solid var(--line);
+  counter-reset: none;
+}
+.flow li {
+  position: relative;
+  display: grid; gap: 10px;
+  padding: 22px 16px 0 0;
+  font-size: clamp(20px, 2vw, 30px); letter-spacing: -0.035em;
+}
+.flow li::before {
+  content: ""; position: absolute; top: -5px; left: 0;
+  width: 9px; height: 9px; border-radius: 50%; background: var(--bfz);
+}
+.flow li span { color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
 
 /* ---- Dexcelerate: quiet ---- */
 .work.dex {
@@ -939,6 +968,7 @@ a.cw:hover .cw-ver { color: var(--fg); }
   .work .top { flex-direction: column; gap: 4px; }
   .body .stats { margin-top: 16px; }
   .did { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: repeat(3, 1fr); row-gap: 36px; }
   .partner-grid { grid-template-columns: 1fr 1fr; }
   .partner-grid li { min-height: 100px; padding: 18px 16px; }
   .shop .stage .key { grid-column: 1 / -1; }
